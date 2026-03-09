@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MedReminder – Your Daily Medicine Companion</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ── SIDEBAR NAVIGATION ── -->
+  <nav class="sidebar">
+    <div class="logo">
+      <div class="logo-icon">💊</div>
+      <div class="logo-text">
+        MedReminder
+        <span>Health Companion</span>
+      </div>
+    </div>
+
+    <button class="nav-btn active" onclick="showPage('dashboard')" id="nav-dashboard">
+      <span class="ni">🏠</span> Dashboard
+    </button>
+    <button class="nav-btn" onclick="showPage('add')" id="nav-add">
+      <span class="ni">➕</span> Add Medicine
+    </button>
+    <button class="nav-btn" onclick="showPage('medicines')" id="nav-medicines">
+      <span class="ni">📋</span> My Medicines
+    </button>
+    <button class="nav-btn" onclick="showPage('report')" id="nav-report">
+      <span class="ni">📊</span> Weekly Report
+    </button>
+
+    <div class="sidebar-footer">
+      Reminders checked every minute.<br/>Keep this tab open.
+    </div>
+  </nav>
+
+  <!-- ── MAIN CONTENT ── -->
+  <main class="main">
+
+    <!-- Notification Permission Banner -->
+    <div class="perm-banner" id="permBanner">
+      <span>🔔</span>
+      <span>Enable browser notifications to receive medicine reminders</span>
+      <button class="btn-perm" onclick="requestNotifPermission()">Enable Reminders</button>
+    </div>
+
+    <!-- ═══════ PAGE: DASHBOARD ═══════ -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1 id="greetingText">Good morning! 👋</h1>
+        <p id="dateText">Loading date...</p>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stat-row">
+        <div class="stat-card teal">
+          <div class="stat-num" id="statTotal">0</div>
+          <div class="stat-label">Doses Today</div>
+          <div class="stat-icon">💊</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="statTaken">0</div>
+          <div class="stat-label">Taken</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card rose">
+          <div class="stat-num" id="statMissed">0</div>
+          <div class="stat-label">Missed</div>
+          <div class="stat-icon">⚠️</div>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>Today's Progress</span>
+          <span id="progressPct">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <div class="section-title">Today's Schedule</div>
+      <div class="med-list" id="todayList">
+        <div class="empty-state">
+          <div class="es-icon">💊</div>
+          <h3>No medicines yet</h3>
+          <p>Add your first medicine to get started</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: ADD MEDICINE ═══════ -->
+    <div class="page" id="page-add">
+      <div class="page-header">
+        <h1 id="formPageTitle">Add Medicine</h1>
+        <p>Fill in the details for your medicine</p>
+      </div>
+
+      <div class="form-card">
+        <input type="hidden" id="editId"/>
+
+        <div class="form-group">
+          <label>Medicine Name <span>*</span></label>
+          <input type="text" class="form-input" id="medName" placeholder="e.g. Metformin, Aspirin, Vitamin D"/>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Dosage <span>*</span></label>
+            <input type="text" class="form-input" id="medDosage" placeholder="e.g. 500mg, 10ml"/>
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <select class="form-input" id="medFrequency">
+              <option value="daily">Daily</option>
+              <option value="alternate">Every other day</option>
+              <option value="weekly">Weekly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Dose Times <span>*</span></label>
+          <div class="times-container" id="timesContainer">
+            <div class="time-row">
+              <input type="time" class="form-input" value="08:00"/>
+            </div>
+          </div>
+          <button class="btn-add-time" onclick="addTimeRow()" style="margin-top:10px;">+ Add another time</button>
+        </div>
+
+        <div class="form-group">
+          <label>Colour Tag</label>
+          <div class="color-picker-row" id="colorPicker">
+            <div class="color-opt selected" data-color="#2a7d6f" style="background:#2a7d6f"></div>
+            <div class="color-opt" data-color="#d4822a" style="background:#d4822a"></div>
+            <div class="color-opt" data-color="#c05060" style="background:#c05060"></div>
+            <div class="color-opt" data-color="#5b6fe0" style="background:#5b6fe0"></div>
+            <div class="color-opt" data-color="#2e7d52" style="background:#2e7d52"></div>
+            <div class="color-opt" data-color="#8b5cf6" style="background:#8b5cf6"></div>
+            <div class="color-opt" data-color="#e07b5a" style="background:#e07b5a"></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Notes (optional)</label>
+          <input type="text" class="form-input" id="medNotes" placeholder="e.g. Take with food, After breakfast"/>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn-primary" onclick="saveMedicine()">💾 Save Medicine</button>
+          <button class="btn-missed" onclick="resetForm()">Cancel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: MY MEDICINES ═══════ -->
+    <div class="page" id="page-medicines">
+      <div class="page-header">
+        <h1>My Medicines</h1>
+        <p>All your saved medicines</p>
+      </div>
+      <div class="library-grid" id="libraryGrid">
+        <div class="empty-state" style="grid-column:1/-1;">
+          <div class="es-icon">📋</div>
+          <h3>No medicines saved</h3>
+          <p>Go to Add Medicine to get started</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ PAGE: WEEKLY REPORT ═══════ -->
+    <div class="page" id="page-report">
+      <div class="page-header">
+        <h1>Weekly Report</h1>
+        <p>Your medicine adherence over the past 7 days</p>
+      </div>
+
+      <div class="stat-row report-stats">
+        <div class="stat-card teal">
+          <div class="stat-num" id="rStatScheduled">0</div>
+          <div class="stat-label">Scheduled</div>
+          <div class="stat-icon">📅</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-num" id="rStatTaken">0</div>
+          <div class="stat-label">Taken</div>
+          <div class="stat-icon">✅</div>
+        </div>
+        <div class="stat-card rose">
+          <div class="stat-num" id="rStatMissed">0</div>
+          <div class="stat-label">Missed</div>
+          <div class="stat-icon">⚠️</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-num" id="rStatPct">—</div>
+          <div class="stat-label">Adherence</div>
+          <div class="stat-icon">📈</div>
+        </div>
+      </div>
+
+      <div class="section-title">Daily Overview</div>
+      <div class="report-grid" id="reportGrid"></div>
+
+      <div class="section-title">Per Medicine</div>
+      <div class="report-breakdown" id="reportBreakdown"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast Notifications Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- JavaScript Files -->
+<script src="js/app.js"></script>
+<script src="js/reminder.js"></script>
+<script src="js/report.js"></script>
+
+</body>
+</html>
